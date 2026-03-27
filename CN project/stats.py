@@ -26,6 +26,7 @@ def evaluate_sync_metrics(delays, offsets, t1_times):
         'avg_offset': avg_offset,
         'jitter': jitter,
         'drift_ppm': drift_ppm,
+        'drift': drift,
     }
 
 def display_statistics(stats, num_pings, successful_pings):

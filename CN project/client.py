@@ -4,6 +4,7 @@ import argparse
 from protocol import encode_request, decode_response
 from stats import evaluate_sync_metrics, display_statistics
 from config import DEFAULT_PORT, DEFAULT_PINGS, DEFAULT_TIMEOUT, DEFAULT_INTERVAL, BUFFER_SIZE
+from clock import SoftwareClock
 
 def sync_clock(server_ip, port=DEFAULT_PORT, num_pings=DEFAULT_PINGS, timeout=DEFAULT_TIMEOUT, interval=DEFAULT_INTERVAL):
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -56,6 +57,24 @@ def sync_clock(server_ip, port=DEFAULT_PORT, num_pings=DEFAULT_PINGS, timeout=DE
     
     stats = evaluate_sync_metrics(delays, offsets, t1_times)
     display_statistics(stats, num_pings, len(offsets))
+    
+    if stats:
+        base_time = time.time()
+        clock = SoftwareClock(base_time, stats['avg_offset'], stats['drift'])
+        
+        print("\n" + "-" * 67)
+        print("Starting 5-second Software Clock Drift Correction Demo...")
+        print("-" * 67)
+        print(f"{'Local Time (s)':<20} | {'Corrected Time (s)':<20} | {'Correction (ms)':<15}")
+        print("-" * 67)
+        
+        for _ in range(5):
+            local_t = time.time()
+            corrected_t = clock.get_time()
+            diff_ms = (corrected_t - local_t) * 1000
+            print(f"{local_t:<20.6f} | {corrected_t:<20.6f} | {diff_ms:+.6f}")
+            time.sleep(1)
+        print("-" * 67 + "\n")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Distributed Clock Sync Client (UDP)")

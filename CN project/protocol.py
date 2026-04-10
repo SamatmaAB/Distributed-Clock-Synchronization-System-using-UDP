@@ -1,5 +1,4 @@
 import struct
-
 REQUEST_FORMAT = '!Q'
 RESPONSE_FORMAT = '!QQQ'
 REQUEST_SIZE = struct.calcsize(REQUEST_FORMAT)

@@ -10,6 +10,8 @@ def start_server(host=DEFAULT_HOST, port=DEFAULT_PORT):
     
     print(f"Server listening on {host}:{port} for time synchronization requests...")
     
+    seen_addresses = set()
+    
     try:
         while True:
             data, addr = sock.recvfrom(BUFFER_SIZE)
@@ -20,6 +22,13 @@ def start_server(host=DEFAULT_HOST, port=DEFAULT_PORT):
                 t3 = time.perf_counter_ns()
                 response = encode_response(t1, t2, t3)
                 sock.sendto(response, addr)
+                
+                if addr[0] not in seen_addresses:
+                    print(f"\nReceived synchronization request from {addr}")
+                    seen_addresses.add(addr[0])
+                    
+                print(f"  -> T1 (Client Sent): {t1} | T2 (Server Recv): {t2} | T3 (Server Sent): {t3}")
+                
             except ValueError as e:
                 print(f"Error from {addr}: {e}")
                 
